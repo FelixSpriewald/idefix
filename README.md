@@ -45,3 +45,21 @@ Aufruf über Caddy: <https://idefix.local.spriewald.dev>. Traces in Grafana unte
 | `pnpm verify` | Lint + Typecheck, vor jedem Push                             |
 
 UI-Komponente hinzufügen: `pnpm exec shadcn add <name>`, danach `pnpm exec biome check --write .`.
+
+## CI und Image
+
+- **PR:** Job `check` (Pflicht für `main`): `pnpm verify`, generierte Dateien aktuell, `pnpm build`.
+- **main:** zusätzlich Image `ghcr.io/felixspriewald/idefix` für amd64 + arm64, Tags `sha-<kurz>`
+  und `main`. Setup kommt aus `platform-libs/.github/actions/setup` (per SHA gepinnt).
+- `main` ist geschützt: Änderungen nur per PR mit grünem `check`.
+
+Lokal als Container (in `platform-infra`):
+
+```bash
+docker compose --profile apps up -d idefix   # migriert zuerst (idefix-migrate)
+# Caddy auf den Container umschalten: IDEFIX_UPSTREAM=idefix:3000 in .env, dann
+docker compose up -d caddy
+```
+
+`dependencies` enthält nur Pakete, die der Server zur Laufzeit lädt (sie landen im Image).
+Frontend-Pakete gehören zu `devDependencies`; `pnpm verify` prüft das.
