@@ -3,5 +3,5 @@
 	"compilerOptions": {
 		"paths": { "@/*": ["./src/web/*"] }
 	},
-	"include": ["vite.config.ts", "drizzle.config.ts"]
+	"include": ["vite.config.ts", "drizzle.config.ts", "scripts"]
 }
