@@ -11,10 +11,14 @@ ADR-0024, ADR-0025.
 src/server/   Hono-BFF (Node 26 führt .ts direkt aus)
   telemetry.ts  per --import vor der App: ESM-Hook + OpenTelemetry SDK
   config.ts     Zod-Schema für alle Umgebungsvariablen
-  app.ts        Routen: /healthz, /readyz, /api/*
+  app.ts        /healthz, /readyz, /openapi.json, Problem Details
+  api/          Routen mit Zod-Schemas (@hono/zod-openapi)
+  db/           Drizzle-Schema, Client, Seed
+drizzle/      Migrationen (SQL, committet)
   index.ts      Start, im Betrieb auch Auslieferung der SPA
 src/web/      React-SPA (Vite, TanStack Router/Query, Tailwind, shadcn/ui)
   routes/       eine Datei pro Seite → routeTree.gen.ts (generiert)
+  api/          openapi-fetch + openapi-react-query, schema.gen.ts (generiert)
   components/ui shadcn-Komponenten (kopierter Code, gehört uns)
 ```
 
@@ -25,7 +29,9 @@ Voraussetzung: `platform-infra` läuft (Caddy, Postgres, Zitadel, SpiceDB, lgtm)
 ```bash
 export NODE_AUTH_TOKEN=$(gh auth token)   # @felixspriewald/* kommen von GitHub Packages
 pnpm install
-cp .env.example .env
+cp .env.example .env                       # DATABASE_URL: Passwort aus platform-infra/.env
+pnpm db:migrate                            # Migrationen aus drizzle/ einspielen
+pnpm db:seed                               # Beispielgruppen (idempotent)
 pnpm dev                                   # Vite :5173 + Hono :3000
 ```
 

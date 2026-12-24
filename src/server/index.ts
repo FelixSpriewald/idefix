@@ -1,9 +1,12 @@
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
-import { app } from "./app.ts";
+import { createApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
+import { createDb } from "./db/client.ts";
 
 const config = loadConfig();
+const { db, pool } = createDb(config.DATABASE_URL);
+const app = createApp({ db });
 
 if (config.NODE_ENV === "production") {
 	// Im Betrieb liefert Hono die gebaute SPA aus; in der Entwicklung macht das Vite.
@@ -17,7 +20,9 @@ const server = serve(
 	(info) => console.log(`idefix hört auf http://${info.address}:${info.port}`),
 );
 
-// Sauber beenden: offene Requests fertig machen (Docker schickt SIGTERM)
+// Sauber beenden: offene Requests fertig machen, dann DB-Verbindungen schließen
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
-	process.on(signal, () => server.close(() => process.exit(0)));
+	process.on(signal, () =>
+		server.close(() => pool.end().then(() => process.exit(0))),
+	);
 }

@@ -3,5 +3,13 @@ allowBuilds:
 permissions:
   "@tanstack/react-router":
     skills: false
+  "@tanstack/react-table":
+    skills: false
   "@tanstack/router-plugin":
     skills: false
+  esbuild:
+    build: false
+peerDependencyRules:
+  allowedVersions:
+    # openapi-typescript verlangt ^5, läuft mit 6 (ADR-0026). TypeScript 7 hat keine JS-API.
+    "openapi-typescript>typescript": "6"

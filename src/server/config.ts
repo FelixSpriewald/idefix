@@ -8,6 +8,8 @@ const Config = z.object({
 	PORT: z.coerce.number().int().min(1).max(65535).default(3000),
 	// Öffentliche Adresse hinter Caddy; braucht später der Login (Redirect-URI, #11)
 	PUBLIC_URL: z.url(),
+	// Postgres der App (Rolle/DB idefix, ADR-0009)
+	DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
 });
 
 export type Config = z.infer<typeof Config>;

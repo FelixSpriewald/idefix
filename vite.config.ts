@@ -30,7 +30,12 @@ export default defineConfig({
 		// Hot Reload läuft als WebSocket über Caddy (wss://…:443), nicht direkt auf 5173
 		hmr: { clientPort: 443 },
 		// Alles, was nicht Frontend ist, an Hono weiterreichen: eine Domain, kein CORS
-		proxy: { "/api": backend, "/healthz": backend, "/readyz": backend },
+		proxy: {
+			"/api": backend,
+			"/openapi.json": backend,
+			"/healthz": backend,
+			"/readyz": backend,
+		},
 	},
 	build: { outDir: "../../dist/web", emptyOutDir: true },
 });

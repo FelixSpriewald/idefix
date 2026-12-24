@@ -1,7 +1,21 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
 	"extends": ["@felixspriewald/biome-config/biome"],
-	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-	"files": { "includes": ["**", "!src/web/routeTree.gen.ts"] },
-	"css": { "parser": { "tailwindDirectives": true } }
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"includes": [
+			"**",
+			"!src/web/routeTree.gen.ts",
+			"!src/web/api/schema.gen.ts"
+		]
+	},
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
+		}
+	}
 }
