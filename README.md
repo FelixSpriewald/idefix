@@ -1,0 +1,41 @@
+# Idefix
+
+Nutzer (Zitadel) und Rechte (SpiceDB) verwalten – erste App der Plattform und
+Referenz-Implementierung. Beschreibung und Entscheidungen im Handbuch:
+[docs/apps/idefix.md](https://github.com/FelixSpriewald/platform-handbook/blob/main/docs/apps/idefix.md),
+ADR-0024, ADR-0025.
+
+## Aufbau
+
+```
+src/server/   Hono-BFF (Node 26 führt .ts direkt aus)
+  telemetry.ts  per --import vor der App: ESM-Hook + OpenTelemetry SDK
+  config.ts     Zod-Schema für alle Umgebungsvariablen
+  app.ts        Routen: /healthz, /readyz, /api/*
+  index.ts      Start, im Betrieb auch Auslieferung der SPA
+src/web/      React-SPA (Vite, TanStack Router/Query, Tailwind, shadcn/ui)
+  routes/       eine Datei pro Seite → routeTree.gen.ts (generiert)
+  components/ui shadcn-Komponenten (kopierter Code, gehört uns)
+```
+
+## Entwickeln
+
+Voraussetzung: `platform-infra` läuft (Caddy, Postgres, Zitadel, SpiceDB, lgtm).
+
+```bash
+export NODE_AUTH_TOKEN=$(gh auth token)   # @felixspriewald/* kommen von GitHub Packages
+pnpm install
+cp .env.example .env
+pnpm dev                                   # Vite :5173 + Hono :3000
+```
+
+Aufruf über Caddy: <https://idefix.local.spriewald.dev>. Traces in Grafana unter Service `idefix`.
+
+| Befehl        | Zweck                                                        |
+| ------------- | ------------------------------------------------------------ |
+| `pnpm dev`    | Vite (Hot Reload) und Hono (`node --watch`) parallel         |
+| `pnpm build`  | SPA nach `dist/web`                                          |
+| `pnpm start`  | Betrieb: Hono liefert `dist/web` aus (`NODE_ENV=production`) |
+| `pnpm verify` | Lint + Typecheck, vor jedem Push                             |
+
+UI-Komponente hinzufügen: `pnpm exec shadcn add <name>`, danach `pnpm exec biome check --write .`.

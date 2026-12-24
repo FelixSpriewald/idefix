@@ -1,0 +1,7 @@
+{
+	"extends": "@felixspriewald/tsconfig/node.json",
+	"compilerOptions": {
+		"paths": { "@/*": ["./src/web/*"] }
+	},
+	"include": ["vite.config.ts"]
+}
