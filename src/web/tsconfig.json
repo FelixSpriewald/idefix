@@ -1,7 +1,0 @@
-{
-	"extends": "@felixspriewald/tsconfig/react.json",
-	"compilerOptions": {
-		"paths": { "@/*": ["./*"] }
-	},
-	"include": ["."]
-}

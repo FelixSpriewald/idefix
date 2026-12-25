@@ -1,11 +1,9 @@
 import { z } from "zod";
 
 // 12-Factor (ADR-0017): alles, was sich zwischen Umgebungen unterscheidet, kommt aus der Umgebung.
-// Das Schema ist die einzige Stelle, an der Variablen gelesen werden.
+// Das Schema ist die einzige Stelle, an der App-Variablen gelesen werden. Next selbst liest
+// PORT/HOSTNAME und lädt in der Entwicklung .env automatisch.
 const Config = z.object({
-	NODE_ENV: z.enum(["development", "production"]).default("development"),
-	HOST: z.string().default("127.0.0.1"),
-	PORT: z.coerce.number().int().min(1).max(65535).default(3000),
 	// Öffentliche Adresse hinter Caddy; braucht später der Login (Redirect-URI, #11)
 	PUBLIC_URL: z.url(),
 	// Postgres der App (Rolle/DB idefix, ADR-0009)
@@ -14,12 +12,17 @@ const Config = z.object({
 
 export type Config = z.infer<typeof Config>;
 
+let cached: Config | undefined;
+
+// Wird beim Serverstart aus instrumentation.ts aufgerufen: falsche Konfiguration bricht sofort ab
+// statt beim ersten Request.
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+	if (cached) return cached;
 	const result = Config.safeParse(env);
 	if (!result.success) {
-		// Sofort und vollständig abbrechen statt beim ersten Request
 		console.error(`Ungültige Konfiguration:\n${z.prettifyError(result.error)}`);
 		process.exit(1);
 	}
-	return result.data;
+	cached = result.data;
+	return cached;
 }
