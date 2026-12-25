@@ -11,4 +11,8 @@ export async function register() {
 	const { loadConfig } = await import("./server/config.ts");
 	loadConfig();
 	await import("./instrumentation.node.ts");
+	// Outbox-Worker (ADR-0031): nach OTel laden, damit pg und gRPC schon instrumentiert sind.
+	// Kein await auf die Jobs: register() blockiert den Serverstart nur bis zum Anmelden.
+	const { startWorker } = await import("./server/jobs/worker.ts");
+	await startWorker();
 }

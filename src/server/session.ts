@@ -22,6 +22,8 @@ export type User = {
 	sub: string;
 	name: string;
 	email: string;
+	// Siehe sessions.zed_token
+	zedToken: string | null;
 };
 
 // Neue Session nach erfolgreichem Login; liefert Cookie-Wert und Ablauf für die Antwort
@@ -60,8 +62,19 @@ export const getSession = cache(async (): Promise<User | null> => {
 		sub: row.sub,
 		name: row.name,
 		email: row.email,
+		zedToken: row.zedToken,
 	};
 });
+
+// Nach einem eigenen Schreibzugriff (Outbox-Job fertig): ab jetzt mindestens diesen Stand lesen
+export async function rememberZedToken(token: string): Promise<void> {
+	const id = (await cookies()).get(SESSION_COOKIE)?.value;
+	if (!id) return;
+	await getDb()
+		.update(sessions)
+		.set({ zedToken: token })
+		.where(eq(sessions.idHash, hash(id)));
+}
 
 // Für Datenmodule und jede Server Action: ohne gültige Session zum Login
 export async function requireUser(): Promise<User> {

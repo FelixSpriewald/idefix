@@ -2,6 +2,7 @@ import "server-only";
 import { loadConfig } from "../config.ts";
 import type { User } from "../session.ts";
 import {
+	atLeastAsFresh,
 	createSpiceDb,
 	minimizeLatency,
 	object,
@@ -24,6 +25,11 @@ function userSubject(user: User) {
 	return subject("user", user.sub);
 }
 
+// Hat diese Session selbst geschrieben, mindestens diesen Stand lesen, sonst Cache (ADR-0030/0031)
+function consistency(user: User) {
+	return user.zedToken ? atLeastAsFresh(user.zedToken) : minimizeLatency;
+}
+
 // Welche Gruppen darf dieser Mensch sehen? Ein Aufruf, SpiceDB liefert einen Strom von IDs.
 export async function lookupGroupIds(user: User): Promise<string[]> {
 	const results = await spicedb().promises.lookupResources(
@@ -31,20 +37,41 @@ export async function lookupGroupIds(user: User): Promise<string[]> {
 			resourceObjectType: "group",
 			permission: "view",
 			subject: userSubject(user),
-			consistency: minimizeLatency,
+			consistency: consistency(user),
 		}),
 	);
 	return results.map((r) => r.resourceObjectId);
 }
 
 // Darf dieser Mensch genau diese Gruppe sehen?
-export async function canViewGroup(user: User, id: string): Promise<boolean> {
+export function canViewGroup(user: User, id: string): Promise<boolean> {
+	return check(user, object("group", id), "view");
+}
+
+// Darf er sie umbenennen und löschen? (manager oder Org-Admin)
+export function canManageGroup(user: User, id: string): Promise<boolean> {
+	return check(user, object("group", id), "manage");
+}
+
+// Darf er in dieser Org Gruppen anlegen? (Org-Admin)
+export function canManageOrganization(
+	user: User,
+	organizationId: string,
+): Promise<boolean> {
+	return check(user, object("organization", organizationId), "manage");
+}
+
+async function check(
+	user: User,
+	resource: v1.ObjectReference,
+	permission: string,
+): Promise<boolean> {
 	const result = await spicedb().promises.checkPermission(
 		v1.CheckPermissionRequest.create({
-			resource: object("group", id),
-			permission: "view",
+			resource,
+			permission,
 			subject: userSubject(user),
-			consistency: minimizeLatency,
+			consistency: consistency(user),
 		}),
 	);
 	return (

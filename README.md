@@ -13,18 +13,21 @@ Next.js 16 (App Router) mit Server Components und Server Actions ([ADR-0028](htt
 src/app/          Seiten und Endpunkte (Ordner = URL)
   layout.tsx        Rahmen jeder Seite
   groups/           page.tsx (Server Component, liest DB), groups-table.tsx ("use client")
+                    new/, [id]/, actions.ts (Server Actions), group-form.tsx (TanStack Form)
   healthz/ readyz/  Route Handlers für Docker und Caddy
   auth/login, auth/callback  Login über Zitadel (Route Handlers), Logout: auth-actions.ts
 src/proxy.ts      ohne Session-Cookie → /auth/login (ohne DB, die echte Prüfung macht session.ts)
 src/server/       nur Server (`import "server-only"`): Fachlogik, DB
   config.ts         Zod-Schema der Umgebungsvariablen
-  groups.ts         Datenmodul: Seiten, Actions, später Agenten-API nutzen es
+  groups.ts         Datenmodul: lesen, anlegen/löschen mit Outbox (ADR-0031), Rechte prüfen
+  jobs/             pg-boss: Queue spicedb-write, Worker (im Next-Prozess), Job-Handler
   oidc.ts           openid-client: Discovery bei Zitadel, Redirect-URI
-  session.ts        Sessions in Postgres: getSession, requireUser, endSession
-  spicedb/          SpiceDB-Client: lookupGroupIds (LookupResources), canViewGroup (Check)
+  session.ts        Sessions in Postgres: getSession, requireUser, endSession, ZedToken
+  spicedb/          SpiceDB-Client: lookupGroupIds (LookupResources), canView/canManage (Check)
   db/               Drizzle: schema.ts, client.ts, migrate.ts, seed.ts
 src/components/ui shadcn/ui-Komponenten (Code im Repo)
-src/instrumentation.ts  beim Start: Konfiguration prüfen, OpenTelemetry starten
+src/lib/group-form.ts   Zod-Schema der Gruppe, gilt im Browser und in der Action
+src/instrumentation.ts  beim Start: Konfiguration prüfen, OpenTelemetry und Outbox-Worker starten
 drizzle/          Migrationen (SQL, von drizzle-kit erzeugt, committet)
 ```
 
@@ -43,13 +46,13 @@ pnpm dev                                   # Next auf 127.0.0.1:3000 (Turbopack,
 
 Aufruf über Caddy: <https://idefix.local.spriewald.dev>. Traces in Grafana unter Service `idefix`.
 
-| Befehl        | Zweck                                                                  |
-| ------------- | ---------------------------------------------------------------------- |
-| `pnpm dev`    | Next-Dev-Server mit Hot Reload                                         |
-| `pnpm build`  | `next build` nach `.next/` (inkl. `.next/standalone` fürs Image)       |
-| `pnpm start`  | gebaute App lokal starten                                              |
-| `pnpm verify` | Abhängigkeits-Grenze, Lint, Typecheck, vor jedem Push                  |
-| `pnpm smoke`  | Seitentest gegen den laufenden Server: Rechte-Filterung mit Testnutzer |
+| Befehl        | Zweck                                                                         |
+| ------------- | ----------------------------------------------------------------------------- |
+| `pnpm dev`    | Next-Dev-Server mit Hot Reload                                                |
+| `pnpm build`  | `next build` nach `.next/` (inkl. `.next/standalone` fürs Image)              |
+| `pnpm start`  | gebaute App lokal starten                                                     |
+| `pnpm verify` | Abhängigkeits-Grenze, Lint, Typecheck, vor jedem Push                         |
+| `pnpm smoke`  | Seitentest gegen den laufenden Server: Lese- und Schreibrechte mit Testnutzer |
 
 Next-Telemetrie ist in allen Skripten und im Image aus (`NEXT_TELEMETRY_DISABLED=1`). `next dev`
 fragt beim ersten Browser-Kontakt einmal `registry.npmjs.org` nach der neuesten Next-Version (nur

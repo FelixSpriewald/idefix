@@ -12,6 +12,7 @@ const runtime = new Set([
 	"import-in-the-middle",
 	"next",
 	"openid-client",
+	"pg-boss",
 	"pg",
 	"react",
 	"react-dom",
