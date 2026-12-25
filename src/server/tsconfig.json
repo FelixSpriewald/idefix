@@ -1,4 +1,0 @@
-{
-	"extends": "@felixspriewald/tsconfig/node.json",
-	"include": ["."]
-}

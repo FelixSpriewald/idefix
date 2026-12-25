@@ -1,28 +1,29 @@
-// dependencies = nur, was der Server zur Laufzeit lädt (landet im Image, #13).
-// Frontend-Pakete bündelt Vite; sie gehören zu devDependencies. `shadcn add` trägt sie aber
-// unter dependencies ein, deshalb prüft `pnpm verify` das hier.
+// dependencies = nur, was zur Laufzeit im Image gebraucht wird (#13). Alles andere bündelt
+// Next beim Build; es gehört zu devDependencies. `shadcn add` trägt Pakete aber unter
+// dependencies ein, deshalb prüft `pnpm verify` das hier.
 import { readFileSync } from "node:fs";
 
-const server = new Set([
-	"@hono/node-server",
-	"@hono/zod-openapi",
+const runtime = new Set([
 	"@opentelemetry/api",
 	"@opentelemetry/auto-instrumentations-node",
+	"@opentelemetry/sdk-node",
 	"drizzle-orm",
-	"hono",
-	"import-in-the-middle",
+	"next",
 	"pg",
+	"react",
+	"react-dom",
+	"server-only",
 	"zod",
 ]);
 const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
 	dependencies?: Record<string, string>;
 };
 const wrong = Object.keys(pkg.dependencies ?? {}).filter(
-	(name) => !server.has(name),
+	(name) => !runtime.has(name),
 );
 if (wrong.length > 0) {
 	console.error(
-		`Nicht für den Server: ${wrong.join(", ")}\n→ nach devDependencies verschieben (oder in scripts/check-deps.ts als Laufzeit-Paket eintragen).`,
+		`Nicht für die Laufzeit: ${wrong.join(", ")}\n→ nach devDependencies verschieben (oder in scripts/check-deps.ts als Laufzeit-Paket eintragen).`,
 	);
 	process.exit(1);
 }

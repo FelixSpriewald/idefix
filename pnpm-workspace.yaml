@@ -1,15 +1,7 @@
 allowBuilds:
   protobufjs: false
 permissions:
-  "@tanstack/react-router":
-    skills: true
   "@tanstack/react-table":
-    skills: true
-  "@tanstack/router-plugin":
     skills: true
   esbuild:
     build: false
-peerDependencyRules:
-  allowedVersions:
-    # openapi-typescript verlangt ^5, läuft mit 6 (ADR-0026). TypeScript 7 hat keine JS-API.
-    "openapi-typescript>typescript": "6"

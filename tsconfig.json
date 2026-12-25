@@ -1,7 +1,17 @@
 {
-	"extends": "@felixspriewald/tsconfig/node.json",
+	"extends": "@felixspriewald/tsconfig/base.json",
 	"compilerOptions": {
-		"paths": { "@/*": ["./src/web/*"] }
+		"lib": ["es2024", "dom", "dom.iterable"],
+		"module": "preserve",
+		"moduleResolution": "bundler",
+		"jsx": "react-jsx",
+		"types": ["node"],
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
+		"incremental": true,
+		"plugins": [{ "name": "next" }],
+		"paths": { "@/*": ["./src/*"] }
 	},
-	"include": ["vite.config.ts", "drizzle.config.ts", "scripts"]
+	"include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+	"exclude": ["node_modules", ".next"]
 }

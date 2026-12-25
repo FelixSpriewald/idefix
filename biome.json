@@ -7,11 +7,7 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": [
-			"**",
-			"!src/web/routeTree.gen.ts",
-			"!src/web/lib/api/schema.gen.ts"
-		]
+		"includes": ["**", "!next-env.d.ts"]
 	},
 	"css": {
 		"parser": {

@@ -24,10 +24,8 @@ jobs:
       - uses: actions/checkout@v7
       # Gemeinsames Setup aus platform-libs (pnpm, Node, GitHub Packages, install), per SHA gepinnt
       - uses: FelixSpriewald/platform-libs/.github/actions/setup@0edab2d04cb14e916930fa0c7fff772998fd19c0 # main
-      - run: pnpm verify # Abhängigkeits-Grenze, Lint, Typecheck (erzeugt API-Typen neu)
-      # Generierte Dateien müssen committet und aktuell sein (API-Typen, Routenbaum)
-      - run: git diff --exit-code -- src/web/lib/api/schema.gen.ts src/web/routeTree.gen.ts
-      - run: pnpm build
+      - run: pnpm verify # Abhängigkeits-Grenze, Lint, Typecheck (mit Next-Routentypen)
+      - run: pnpm build # next build ohne .env: prüft, dass der Build keine Konfiguration braucht
 
   image:
     if: github.event_name == 'push'
