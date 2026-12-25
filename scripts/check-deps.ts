@@ -9,6 +9,7 @@ const runtime = new Set([
 	"@opentelemetry/sdk-node",
 	"drizzle-orm",
 	"next",
+	"openid-client",
 	"pg",
 	"react",
 	"react-dom",
