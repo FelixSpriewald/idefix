@@ -4,8 +4,6 @@ import {
 	tableFeatures,
 	useTable,
 } from "@tanstack/react-table";
-import { $api } from "@/api/client.ts";
-import type { components } from "@/api/schema.gen.ts";
 import {
 	Table,
 	TableBody,
@@ -14,6 +12,8 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import { $api } from "@/lib/api/client.ts";
+import type { components } from "@/lib/api/schema.gen.ts";
 
 export const Route = createFileRoute("/groups")({ component: Groups });
 

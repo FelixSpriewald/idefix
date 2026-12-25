@@ -26,7 +26,7 @@ jobs:
       - uses: FelixSpriewald/platform-libs/.github/actions/setup@0edab2d04cb14e916930fa0c7fff772998fd19c0 # main
       - run: pnpm verify # Abhängigkeits-Grenze, Lint, Typecheck (erzeugt API-Typen neu)
       # Generierte Dateien müssen committet und aktuell sein (API-Typen, Routenbaum)
-      - run: git diff --exit-code -- src/web/api/schema.gen.ts src/web/routeTree.gen.ts
+      - run: git diff --exit-code -- src/web/lib/api/schema.gen.ts src/web/routeTree.gen.ts
       - run: pnpm build
 
   image:
