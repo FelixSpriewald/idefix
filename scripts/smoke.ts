@@ -1,7 +1,8 @@
 // Seitentest gegen den laufenden Server (#12): `pnpm smoke`, z. B. nach `pnpm dev`.
 // Prüft die Rechte-Filterung mit einem Testnutzer, der nur Mitglied von "Familie" ist:
 // /groups zeigt Familie, aber weder Freunde noch "Ohne Rechte"; die Einzelseite von
-// "Ohne Rechte" ist 404. Session und Tupel werden danach immer wieder gelöscht.
+// "Ohne Rechte" ist 404. Schreiben (#14): Als reines Mitglied gibt es weder "Neue Gruppe" noch
+// Bearbeiten. Session und Tupel werden danach immer wieder gelöscht.
 import { createHash, randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { createDb } from "../src/server/db/client.ts";
@@ -72,7 +73,17 @@ try {
 	const detail = await get(`/groups/${ohneRechte.id}`);
 	check(detail.status === 404, `/groups/<Ohne Rechte> → ${detail.status}`);
 	const own = await get(`/groups/${familie.id}`);
+	const ownHtml = await own.text();
 	check(own.status === 200, `/groups/<Familie> → ${own.status}`);
+
+	// Schreibrechte (#14): Mitglied ≠ manage
+	check(!html.includes("Neue Gruppe"), `kein "Neue Gruppe" (kein Org-Admin)`);
+	const create = await get("/groups/new");
+	check(create.status === 404, `/groups/new → ${create.status}`);
+	check(
+		!ownHtml.includes("Gruppe löschen"),
+		`kein Bearbeiten/Löschen bei "${familie.name}" (nur Mitglied)`,
+	);
 } finally {
 	await db.delete(sessions).where(eq(sessions.idHash, idHash));
 	await write(v1.RelationshipUpdate_Operation.DELETE);

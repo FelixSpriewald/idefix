@@ -16,6 +16,8 @@ const config: NextConfig = {
 		// gRPC zu SpiceDB: extern, damit die OTel-Instrumentierung von grpc-js greift
 		"@authzed/authzed-node",
 		"@grpc/grpc-js",
+		// Outbox (ADR-0031): spricht über pg, dessen Instrumentierung soll greifen
+		"pg-boss",
 	],
 	// Kein "X-Powered-By: Next.js"-Header
 	poweredByHeader: false,

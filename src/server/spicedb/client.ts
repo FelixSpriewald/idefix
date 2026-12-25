@@ -25,4 +25,14 @@ export const minimizeLatency = v1.Consistency.create({
 	requirement: { oneofKind: "minimizeLatency", minimizeLatency: true },
 });
 
+// Mindestens der Stand dieses ZedTokens (nach eigenem Schreiben, ADR-0031)
+export function atLeastAsFresh(token: string) {
+	return v1.Consistency.create({
+		requirement: {
+			oneofKind: "atLeastAsFresh",
+			atLeastAsFresh: v1.ZedToken.create({ token }),
+		},
+	});
+}
+
 export { v1 };

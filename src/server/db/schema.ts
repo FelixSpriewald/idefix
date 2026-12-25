@@ -30,6 +30,9 @@ export const sessions = pgTable("sessions", {
 	email: text("email").notNull(),
 	// Nur für den Logout bei Zitadel (id_token_hint)
 	idToken: text("id_token").notNull(),
+	// Letztes ZedToken eigener Schreibzugriffe (ADR-0031): Lesen mit at_least_as_fresh, damit der
+	// Anlegende seine Änderung sofort sieht. Leer = noch nichts geschrieben, minimize_latency.
+	zedToken: text("zed_token"),
 	createdAt: timestamp("created_at", { withTimezone: true })
 		.notNull()
 		.defaultNow(),
