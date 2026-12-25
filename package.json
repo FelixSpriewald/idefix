@@ -12,7 +12,8 @@
 		"verify": "node scripts/check-deps.ts && pnpm lint && pnpm typecheck",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "node --env-file-if-exists=.env src/server/db/migrate.ts",
-		"db:seed": "node --env-file-if-exists=.env src/server/db/seed.ts"
+		"db:seed": "node --env-file-if-exists=.env src/server/db/seed.ts",
+		"smoke": "node --env-file-if-exists=.env scripts/smoke.ts"
 	},
 	"engines": {
 		"node": ">=26"
@@ -46,10 +47,12 @@
 		"typescript": "^6.0.3"
 	},
 	"dependencies": {
+		"@authzed/authzed-node": "1.6.1",
 		"@opentelemetry/api": "^1.10.0",
 		"@opentelemetry/auto-instrumentations-node": "^0.85.0",
 		"@opentelemetry/sdk-node": "0.303.0",
 		"drizzle-orm": "^0.45.4",
+		"import-in-the-middle": "3.7.2",
 		"next": "16.5.3",
 		"openid-client": "6.9.1",
 		"pg": "^8.23.1",

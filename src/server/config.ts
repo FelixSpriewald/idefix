@@ -13,6 +13,10 @@ const Config = z.object({
 	OIDC_CLIENT_ID: z.string().min(1),
 	// Geheim: nur in .env bzw. Compose-Umgebung, nie im Repo
 	OIDC_CLIENT_SECRET: z.string().min(20),
+	// Rechte (ADR-0030): host:port, lokal 127.0.0.1:50051, im Container spicedb:50051
+	SPICEDB_ENDPOINT: z.string().regex(/^[\w.-]+:\d+$/),
+	// Geheim: Preshared Key von SpiceDB (platform-infra SPICEDB_PRESHARED_KEY)
+	SPICEDB_TOKEN: z.string().min(16),
 });
 
 export type Config = z.infer<typeof Config>;

@@ -4,10 +4,12 @@
 import { readFileSync } from "node:fs";
 
 const runtime = new Set([
+	"@authzed/authzed-node",
 	"@opentelemetry/api",
 	"@opentelemetry/auto-instrumentations-node",
 	"@opentelemetry/sdk-node",
 	"drizzle-orm",
+	"import-in-the-middle",
 	"next",
 	"openid-client",
 	"pg",

@@ -1,12 +1,13 @@
 "use client";
 
-// Client Component: TanStack Table braucht Hooks (Zustand im Browser, z. B. später Sortieren).
-// Bekommt die Daten als Props von der Server Component; importiert nichts aus src/server.
 import {
 	createColumnHelper,
 	tableFeatures,
 	useTable,
 } from "@tanstack/react-table";
+// Client Component: TanStack Table braucht Hooks (Zustand im Browser, z. B. später Sortieren).
+// Bekommt die Daten als Props von der Server Component; importiert nichts aus src/server.
+import Link from "next/link";
 import {
 	Table,
 	TableBody,
@@ -21,7 +22,14 @@ import type { Group } from "@/server/groups.ts";
 const features = tableFeatures({});
 const col = createColumnHelper<typeof features, Group>();
 const columns = col.columns([
-	col.accessor("name", { header: "Name" }),
+	col.accessor("name", {
+		header: "Name",
+		cell: (info) => (
+			<Link href={`/groups/${info.row.original.id}`} className="underline">
+				{info.getValue()}
+			</Link>
+		),
+	}),
 	col.accessor("description", { header: "Beschreibung" }),
 	col.accessor("createdAt", {
 		header: "Angelegt",

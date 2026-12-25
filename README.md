@@ -21,6 +21,7 @@ src/server/       nur Server (`import "server-only"`): Fachlogik, DB
   groups.ts         Datenmodul: Seiten, Actions, später Agenten-API nutzen es
   oidc.ts           openid-client: Discovery bei Zitadel, Redirect-URI
   session.ts        Sessions in Postgres: getSession, requireUser, endSession
+  spicedb/          SpiceDB-Client: lookupGroupIds (LookupResources), canViewGroup (Check)
   db/               Drizzle: schema.ts, client.ts, migrate.ts, seed.ts
 src/components/ui shadcn/ui-Komponenten (Code im Repo)
 src/instrumentation.ts  beim Start: Konfiguration prüfen, OpenTelemetry starten
@@ -36,18 +37,19 @@ export NODE_AUTH_TOKEN=$(gh auth token)   # @felixspriewald/* kommen von GitHub 
 pnpm install
 cp .env.example .env                       # DATABASE_URL: Passwort aus platform-infra/.env
 pnpm db:migrate                            # Migrationen aus drizzle/ einspielen
-pnpm db:seed                               # Beispielgruppen (idempotent)
+pnpm db:seed                               # Gruppen in Postgres + Org-Tupel in SpiceDB (idempotent)
 pnpm dev                                   # Next auf 127.0.0.1:3000 (Turbopack, Hot Reload)
 ```
 
 Aufruf über Caddy: <https://idefix.local.spriewald.dev>. Traces in Grafana unter Service `idefix`.
 
-| Befehl        | Zweck                                                            |
-| ------------- | ---------------------------------------------------------------- |
-| `pnpm dev`    | Next-Dev-Server mit Hot Reload                                   |
-| `pnpm build`  | `next build` nach `.next/` (inkl. `.next/standalone` fürs Image) |
-| `pnpm start`  | gebaute App lokal starten                                        |
-| `pnpm verify` | Abhängigkeits-Grenze, Lint, Typecheck, vor jedem Push            |
+| Befehl        | Zweck                                                                  |
+| ------------- | ---------------------------------------------------------------------- |
+| `pnpm dev`    | Next-Dev-Server mit Hot Reload                                         |
+| `pnpm build`  | `next build` nach `.next/` (inkl. `.next/standalone` fürs Image)       |
+| `pnpm start`  | gebaute App lokal starten                                              |
+| `pnpm verify` | Abhängigkeits-Grenze, Lint, Typecheck, vor jedem Push                  |
+| `pnpm smoke`  | Seitentest gegen den laufenden Server: Rechte-Filterung mit Testnutzer |
 
 Next-Telemetrie ist in allen Skripten und im Image aus (`NEXT_TELEMETRY_DISABLED=1`). `next dev`
 fragt beim ersten Browser-Kontakt einmal `registry.npmjs.org` nach der neuesten Next-Version (nur
