@@ -8,6 +8,11 @@ const Config = z.object({
 	PUBLIC_URL: z.url(),
 	// Postgres der App (Rolle/DB idefix, ADR-0009)
 	DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+	// Login über Zitadel (ADR-0029): Issuer liefert per Discovery alle Endpunkte
+	OIDC_ISSUER: z.url({ protocol: /^https$/ }),
+	OIDC_CLIENT_ID: z.string().min(1),
+	// Geheim: nur in .env bzw. Compose-Umgebung, nie im Repo
+	OIDC_CLIENT_SECRET: z.string().min(20),
 });
 
 export type Config = z.infer<typeof Config>;

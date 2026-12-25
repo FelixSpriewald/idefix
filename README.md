@@ -14,9 +14,13 @@ src/app/          Seiten und Endpunkte (Ordner = URL)
   layout.tsx        Rahmen jeder Seite
   groups/           page.tsx (Server Component, liest DB), groups-table.tsx ("use client")
   healthz/ readyz/  Route Handlers für Docker und Caddy
+  auth/login, auth/callback  Login über Zitadel (Route Handlers), Logout: auth-actions.ts
+src/proxy.ts      ohne Session-Cookie → /auth/login (ohne DB, die echte Prüfung macht session.ts)
 src/server/       nur Server (`import "server-only"`): Fachlogik, DB
   config.ts         Zod-Schema der Umgebungsvariablen
   groups.ts         Datenmodul: Seiten, Actions, später Agenten-API nutzen es
+  oidc.ts           openid-client: Discovery bei Zitadel, Redirect-URI
+  session.ts        Sessions in Postgres: getSession, requireUser, endSession
   db/               Drizzle: schema.ts, client.ts, migrate.ts, seed.ts
 src/components/ui shadcn/ui-Komponenten (Code im Repo)
 src/instrumentation.ts  beim Start: Konfiguration prüfen, OpenTelemetry starten
