@@ -8,6 +8,12 @@ import {
 	getResourceDetectors,
 } from "@opentelemetry/auto-instrumentations-node";
 import { NodeSDK } from "@opentelemetry/sdk-node";
+import { register } from "import-in-the-middle/register-hooks.mjs";
+
+// ESM-Lade-Hook (wie #9): Next lädt ESM-Pakete per import() (z. B. @authzed/authzed-node und damit
+// @grpc/grpc-js). Ohne Hook sähe die Instrumentierung nur require() und SpiceDB-Aufrufe fehlten im
+// Trace. Muss vor sdk.start() laufen.
+register();
 
 const sdk = new NodeSDK({
 	instrumentations: getNodeAutoInstrumentations(),

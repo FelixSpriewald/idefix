@@ -1,31 +1,46 @@
 // Beispieldaten für die Entwicklung: `pnpm db:seed`. Idempotent: mehrfach ausführbar.
-// Feste IDs, damit #12 genau diese Gruppen in SpiceDB verknüpfen kann.
+// Legt Gruppen in Postgres an und ihre Org-Zugehörigkeit in SpiceDB (ADR-0030). Feste IDs: Die ID
+// in Postgres ist dieselbe wie in SpiceDB (group:<id>).
+import { createSpiceDb, object, subject, v1 } from "../spicedb/client.ts";
 import { createDb } from "./client.ts";
 import { groups } from "./schema.ts";
+import { seedGroups } from "./seed-data.ts";
 
-export const seedGroups = [
-	{
-		id: "01a2a9b2-900b-7299-97c6-a14f63cce93f",
-		name: "Familie",
-		description: "Familienmitglieder",
-	},
-	{
-		id: "01a2a9b2-900b-72a7-bb51-7e9f92d6b79d",
-		name: "Freunde",
-		description: "Enge Freunde",
-	},
-] as const;
+const env = (name: string) => {
+	const value = process.env[name];
+	if (!value) throw new Error(`${name} fehlt`);
+	return value;
+};
 
-const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL fehlt");
-
-const { db, pool } = createDb(url);
+const { db, pool } = createDb(env("DATABASE_URL"));
 const inserted = await db
 	.insert(groups)
-	.values([...seedGroups])
+	.values(seedGroups.map(({ inOrg: _, ...g }) => g))
 	.onConflictDoNothing({ target: groups.id })
 	.returning({ id: groups.id });
 console.log(
-	`Seed: ${inserted.length} neu, ${seedGroups.length - inserted.length} schon vorhanden`,
+	`Postgres: ${inserted.length} neu, ${seedGroups.length - inserted.length} schon vorhanden`,
 );
 await pool.end();
+
+// TOUCH = anlegen oder unverändert lassen; mehrfach ausführbar (CREATE würde beim zweiten Mal scheitern)
+const spicedb = createSpiceDb(env("SPICEDB_ENDPOINT"), env("SPICEDB_TOKEN"));
+const updates = seedGroups
+	.filter((g) => g.inOrg)
+	.map((g) =>
+		v1.RelationshipUpdate.create({
+			operation: v1.RelationshipUpdate_Operation.TOUCH,
+			relationship: v1.Relationship.create({
+				resource: object("group", g.id),
+				relation: "organization",
+				subject: subject("organization", "spriewald"),
+			}),
+		}),
+	);
+await spicedb.promises.writeRelationships(
+	v1.WriteRelationshipsRequest.create({ updates }),
+);
+console.log(
+	`SpiceDB: ${updates.length} Tupel group:<id>#organization@organization:spriewald`,
+);
+spicedb.close();

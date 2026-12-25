@@ -9,9 +9,13 @@ const config: NextConfig = {
 	serverExternalPackages: [
 		"@opentelemetry/auto-instrumentations-node",
 		"@opentelemetry/sdk-node",
+		"import-in-the-middle",
 		// Bleiben als Pakete im Image: das Migrations-Skript (idefix-migrate) lädt sie direkt
 		"drizzle-orm",
 		"pg",
+		// gRPC zu SpiceDB: extern, damit die OTel-Instrumentierung von grpc-js greift
+		"@authzed/authzed-node",
+		"@grpc/grpc-js",
 	],
 	// Kein "X-Powered-By: Next.js"-Header
 	poweredByHeader: false,
